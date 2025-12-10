@@ -1,0 +1,23 @@
+{% extends 'header.html' %}
+{% block content %}
+
+<h2>Chat for Ride: {{ ride.pickup_point }} → {{ ride.pickout_point }}</h2>
+
+<div style="border:1px solid #ccc; padding:10px; height:300px; overflow-y:scroll;">
+    {% for msg in messages %}
+        <p>
+            <b>{{ msg.sender.username }}</b>: {{ msg.text }}
+            <small style="color:gray;">{{ msg.timestamp|date:"H:i" }}</small>
+        </p>
+    {% empty %}
+        <p>No messages yet.</p>
+    {% endfor %}
+</div>
+
+<form method="POST">
+    {% csrf_token %}
+    <input type="text" name="text" placeholder="Type a message..." style="width:80%;" required>
+    <button type="submit">Send</button>
+</form>
+
+{% endblock %}

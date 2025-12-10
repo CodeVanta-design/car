@@ -1,0 +1,135 @@
+{% extends 'header.html' %}
+{% load static %}
+
+{% block content %}
+
+  <main id="main" class="main">
+
+    <div class="pagetitle">
+      <h1>Rides Information</h1>
+      <nav>
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item active">Riders Data</li>
+        </ol>
+      </nav>
+    </div><!-- End Page Title -->
+{% if messages %}
+  <div class="position-fixed top-50 start-50 translate-middle w-100 d-flex justify-content-center align-items-center" style="z-index: 9999;">
+    {% for message in messages %}
+      <div class="notification-card shadow-lg rounded-4 text-center animate-fadeIn mx-2">
+        
+        <!-- Header -->
+        <div class="notification-header text-white fw-bold px-3 py-2 
+          {% if message.tags == 'success' %} bg-gradient-success
+          {% elif message.tags == 'error' %} bg-gradient-danger
+          {% else %} bg-gradient-primary {% endif %}">
+          <span>{{ message.tags|title }}</span>
+          <button class="btn-close btn-close-white ms-auto" onclick="this.closest('.notification-card').remove()"></button>
+        </div>
+
+        <!-- Body -->
+        <div class="p-4">
+          <p class="mb-3 fs-5 fw-semibold text-dark">{{ message }}</p>
+          <button class="btn btn-warning w-100 rounded-pill" onclick="this.closest('.notification-card').remove()">Got it!</button>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<style>
+.notification-card {
+  max-width: 420px;
+  background: #fff;
+  border-radius: 20px;
+  overflow: hidden;
+  animation: fadeIn 0.5s ease-in-out;
+  transition: all 0.5s ease;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 20px 20px 0 0;
+}
+
+.bg-gradient-success {
+  background: linear-gradient(135deg, #28a745, #20c997);
+}
+.bg-gradient-danger {
+  background: linear-gradient(135deg, #dc3545, #ff6b6b);
+}
+.bg-gradient-primary {
+  background: linear-gradient(135deg, #0d6efd, #4dabf7);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-20px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const notes = document.querySelectorAll(".notification-card");
+    notes.forEach(note => {
+      setTimeout(() => {
+        note.style.opacity = "0";
+        note.style.transform = "scale(0.9)";
+        setTimeout(() => note.remove(), 500);
+      }, 5000); // auto hide after 5 sec
+    });
+  });
+</script>
+
+    <section class="section">
+      {% for allride in allrides %}
+        <div class="card"> 
+          <div class="card-body">
+            <h5 class="card-body"></h5>
+            <!-- Default Table -->
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Phone number</th>
+                  <th scope="col">Start</th>
+                  <th scope="col">Drop</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Arrival time</th>
+                  <th scope="col">Drop time</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>{{ allride.name }}</td>
+                  <td>{{ allride.phone_number }}</td>
+                  <td>{{ allride.pickup_point }}</td>
+                  <td>{{ allride.pickout_point }}</td>
+                  <td>{{ allride.date }}</td>
+                  <td>{{ allride.arrival_time }}</td>
+                  <td>{{ allride.drop_time }}</td>
+                  <td>
+                    <a class="btn btn-danger btn-sm" href="{% url 'fire' allride.id %}">
+                      REMOVE
+                    </a>
+                    <a href="{% url 'ride_chat' allride.myride.id %}" class="btn btn-primary">Open Chat</a>
+
+
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endfor %}
+    </section>
+
+  </main><!-- End #main -->
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center">
+    <i class="bi bi-arrow-up-short"></i>
+  </a>
+
+{% endblock %}

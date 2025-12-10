@@ -1,0 +1,104 @@
+{% extends 'header.html' %}
+{% load static %}
+
+{% block content %}
+<main id="main" class="main">
+  <div class="pagetitle">
+    <h1>Book Ride</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item active">Rides</li>
+      </ol>
+    </nav>
+    <p class="text-success">{{ msg }}</p>
+  </div><!-- End Page Title -->
+
+  <!-- Ride Info Form -->
+  <form id="ride-form" class="row g-3">
+    {% csrf_token %}
+    <div class="col-md-3">
+      <label class="form-label">Arrival Point</label>
+      <input type="text" class="form-control" value="{{ allride.pickup_point }}" readonly>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Drop Point</label>
+      <input type="text" class="form-control" value="{{ allride.pickout_point }}" readonly>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Arrival Time</label>
+      <input type="text" class="form-control" value="{{ allride.arrival_time }}" readonly>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Drop Time</label>
+      <input type="text" class="form-control" value="{{ allride.drop_time }}" readonly>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Date</label>
+      <input type="text" class="form-control" value="{{ allride.date }}" readonly>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Space Left</label>
+      <input type="text" class="form-control" value="{{ allride.allowed_participants }}" readonly>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Contact</label>
+      <input type="text" class="form-control" value="{{ allride.phone_number }}" readonly>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Ride Id</label>
+      <input type="text" class="form-control" value="{{ allride.id }}" readonly>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Your Name</label>
+      <input type="text" name="nameR" value="{{ user_object.name }}" class="form-control" required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Your Number</label>
+      <input type="text" name="phonenumberR" value="{{ user_object.phonenumber }}" class="form-control" required>
+    </div>
+  </form>
+
+  <!-- Payment Form -->
+  <form id="payment-form" method="POST" action="{% url 'payment_success' ride_id %}">
+    {% csrf_token %}
+    <input type="hidden" name="order_id" value="{{ order_id }}">
+    <input type="hidden" name="amount" value="{{ allride.price }}">
+    <input type="hidden" name="nameR" id="hidden_nameR" value="{{ allride.pickup_point }}">
+    <input type="hidden" name="bui" id="hidden_phonenumberR" value="{{ allride.phone_number }}">
+
+    <button id="rzp-button" class="btn btn-primary mt-3">Pay ₹{{ allride.price }}</button>
+  </form>
+
+  <!-- Razorpay Checkout -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    document.getElementById('rzp-button').onclick = function(e){
+      e.preventDefault();
+
+      // Take user input from ride form
+      document.getElementById('hidden_nameR').value = document.querySelector('[name="nameR"]').value;
+      document.getElementById('hidden_phonenumberR').value = document.querySelector('[name="phonenumberR"]').value;
+
+      var options = {
+        "key": "{{ razorpay_key }}",
+        "amount": "{{ amount }}",
+        "currency": "INR",
+        "name": "Car Pool",
+        "description": "Ride Booking Payment",
+        "order_id": "{{ order_id }}",
+        "handler": function (response){
+          // After success -> submit form with hidden fields
+          document.getElementById('payment-form').submit();
+        },
+        "prefill": {
+          "email": "{{ user_object.email }}",
+           
+        },
+        "theme": {"color": "#3399cc"}
+      };
+      var rzp1 = new Razorpay(options);
+      rzp1.open();
+    }
+  </script>
+</main>
+{% endblock %}

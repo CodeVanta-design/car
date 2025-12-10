@@ -1,0 +1,29 @@
+<h4>Chat for Ride {{ ride.id }}</h4>
+<ul id="chat-log"></ul>
+<input type="text" id="chat-message-input" placeholder="Type a message...">
+<button onclick="sendMessage()">Send</button>
+
+<script>
+const rideId = "{{ ride.id }}";
+const userName = "{{ request.user.username }}";
+
+const chatSocket = new WebSocket(
+    'ws://' + window.location.host + '/ws/chat/' + rideId + '/'
+);
+
+chatSocket.onmessage = function(e) {
+    const data = JSON.parse(e.data);
+    const log = document.querySelector('#chat-log');
+    log.innerHTML += `<li><b>${data.sender}:</b> ${data.message}</li>`;
+};
+
+function sendMessage() {
+    const inputDom = document.querySelector('#chat-message-input');
+    const message = inputDom.value;
+    chatSocket.send(JSON.stringify({
+        'message': message,
+        'sender': userName
+    }));
+    inputDom.value = '';
+}
+</script>

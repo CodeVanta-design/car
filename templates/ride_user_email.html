@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: Arial, sans-serif; color: #333; }
+    .container { padding: 20px; border: 1px solid #eee; border-radius: 10px; }
+    .title { color: #28a745; font-size: 20px; margin-bottom: 10px; }
+    .footer { margin-top: 20px; font-size: 12px; color: #999; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <p class="title">✅ Booking Confirmed!</p>
+    <p>Hello {{ user_name }},</p>
+    <p>You have successfully booked a ride from <b>{{ pickup }}</b> to <b>{{ drop }}</b>.</p>
+    <h4>Ride Details:</h4>
+    <ul>
+      <li><b>Date:</b> {{ date }}</li>
+      <li><b>Arrival:</b> {{ arrival }}</li>
+      <li><b>Drop Time:</b> {{ drop_time }}</li>
+      <li><b>Price:</b> ₹{{ price }}</li>
+      <li><b>Driver:</b> {{ driver_name }} ({{ driver_phone }})</li>
+    </ul>
+    <p class="footer">Safe journey with <b>CarPool</b>! 🚖</p>
+  </div>
+</body>
+</html>
